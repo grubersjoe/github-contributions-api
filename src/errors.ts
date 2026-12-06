@@ -4,8 +4,8 @@ export class ClientSafeError extends Error {
   override name = 'ClientSafeError'
 }
 
-export class HTTPError extends Error {
-  override name = 'HTTPError'
+export class GitHubError extends Error {
+  override name = 'GitHubError'
   readonly statusCode: number
   readonly headers: Record<string, string>
 

@@ -1,7 +1,7 @@
 import { type CheerioRequestOptions, fromURL } from 'cheerio'
 import { type Element, isText } from 'domhandler'
 import { errors } from 'undici'
-import { ClientSafeError, HTTPError } from './errors.ts'
+import { ClientSafeError, GitHubError } from './errors.ts'
 import type { ReqQuery } from './router.ts'
 
 type Level = 0 | 1 | 2 | 3 | 4
@@ -31,7 +31,7 @@ export type NestedResponse = {
 }
 
 /**
- * @throws {HTTPError, ClientSafeError}
+ * @throws {GitHubError, ClientSafeError}
  */
 export const scrapeContributions = async (
   username: string,
@@ -78,7 +78,7 @@ export const scrapeContributions = async (
 }
 
 /**
- * @throws {HTTPError, ClientSafeError}
+ * @throws {GitHubError, ClientSafeError}
  */
 const scrapeYear = async (
   username: string,
@@ -95,7 +95,7 @@ const scrapeYear = async (
 }
 
 /**
- * @throws {HTTPError, ClientSafeError}
+ * @throws {GitHubError, ClientSafeError}
  */
 const scrapeYearNested = async (
   username: string,
@@ -119,7 +119,7 @@ const scrapeYearNested = async (
 }
 
 /**
- * @throws {HTTPError, ClientSafeError}
+ * @throws {GitHubError, ClientSafeError}
  */
 const scrapeCalendar = async (username: string, year: number | 'last') => {
   const url =
@@ -218,7 +218,7 @@ const parseDay = (day: Element, tooltipsByDayId: Record<string, Element>) => {
 }
 
 /**
- * @throws {HTTPError, ClientSafeError}
+ * @throws {GitHubError, ClientSafeError}
  */
 export const fetchAllYearsFor = async (username: string) => {
   const url = `https://github.com/${username}?action=show&controller=profiles&tab=contributions&user_id=${username}`
@@ -243,27 +243,27 @@ const requestOptions = (username: string): CheerioRequestOptions => ({
 })
 
 /**
- * @throws {HTTPError, ClientSafeError}
+ * @throws {GitHubError, ClientSafeError}
  */
 const onFetchError = (error: unknown, username: string) => {
   if (error instanceof errors.ResponseError)
     switch (error.statusCode) {
       case 404:
-        throw new HTTPError(404, `GitHub user "${username}" not found.`)
+        throw new GitHubError(404, `GitHub user "${username}" not found.`)
       case 429: {
         const retryAfter = getUndiciHeader(error.headers, 'retry-after')
-        throw new HTTPError(
+        throw new GitHubError(
           503,
           'GitHub: Too many requests.',
           retryAfter ? { 'retry-after': retryAfter } : undefined,
         )
       }
       case 502:
-        throw new HTTPError(502, 'GitHub: Bad gateway.')
+        throw new GitHubError(502, 'GitHub: Bad gateway.')
       case 503:
-        throw new HTTPError(503, 'GitHub: Service unavailable.')
+        throw new GitHubError(503, 'GitHub: Service unavailable.')
       case 504:
-        throw new HTTPError(504, 'GitHub: Gateway timeout.')
+        throw new GitHubError(504, 'GitHub: Gateway timeout.')
     }
 
   throw new ClientSafeError(`Failed to scrape contributions of "${username}"`)

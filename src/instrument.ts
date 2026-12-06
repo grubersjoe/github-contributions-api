@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/node'
 import { execFileSync } from 'node:child_process'
-import { log } from './errors.ts'
+import { ZodError } from 'zod'
+import { GitHubError, log } from './errors.ts'
 
 const gitHash = () => {
   try {
@@ -22,6 +23,14 @@ if (process.env.SENTRY_DSN) {
       Sentry.nodeRuntimeMetricsIntegration(),
     ],
     sampleRate: 0.25,
+    beforeSend(event, hint) {
+      const error = hint.originalException
+      if (error instanceof ZodError || error instanceof GitHubError) {
+        return null // only report unexpected errors
+      }
+
+      return event
+    },
     tracesSampleRate: 0.1,
     beforeSendSpan(span) {
       if (span.is_segment) {

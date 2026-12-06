@@ -1,8 +1,9 @@
+import * as Sentry from '@sentry/node'
 import compression from 'compression'
 import cors from 'cors'
 import express, { type ErrorRequestHandler } from 'express'
 import { ZodError } from 'zod'
-import { ClientSafeError, HTTPError, log } from './errors.ts'
+import { ClientSafeError, GitHubError, log } from './errors.ts'
 import { createRouter } from './router.ts'
 
 export const version = 'v4'
@@ -41,6 +42,12 @@ const errorHandler: ErrorRequestHandler = (
   _next,
 ) => {
   if (error instanceof ZodError) {
+    Sentry.metrics.count('http.invalid_request', 1, {
+      attributes: {
+        route: '/:username',
+      },
+    })
+
     res.status(400).json({
       error: 'Invalid request',
       issues: error.issues.map((i) => ({
@@ -52,7 +59,14 @@ const errorHandler: ErrorRequestHandler = (
     return
   }
 
-  if (error instanceof HTTPError) {
+  if (error instanceof GitHubError) {
+    Sentry.metrics.count('github.error', 1, {
+      attributes: {
+        route: '/:username',
+        status_code: error.statusCode,
+      },
+    })
+
     res
       .status(error.statusCode)
       .set(error.headers)
