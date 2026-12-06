@@ -22,7 +22,6 @@ if (process.env.SENTRY_DSN) {
       ...defaults,
       Sentry.nodeRuntimeMetricsIntegration(),
     ],
-    sampleRate: 0.25,
     beforeSend(event, hint) {
       const error = hint.originalException
       if (error instanceof ZodError || error instanceof GitHubError) {
