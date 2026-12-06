@@ -10,7 +10,7 @@ export type CacheItem = {
 export const createCache = () => {
   const cache = new TTLCache<string, CacheItem>({
     max: 10_000,
-    ttl: 60 * 60 * 1000, // one hour
+    ttl: 2 * 60 * 60 * 1000, // two hours
   })
 
   const reportSize = () => {
