@@ -266,7 +266,9 @@ const onFetchError = (error: unknown, username: string) => {
         throw new GitHubError(504, 'GitHub: Gateway timeout.')
     }
 
-  throw new ClientSafeError(`Failed to scrape contributions of "${username}"`)
+  throw new ClientSafeError(`Failed to scrape contributions of "${username}"`, {
+    cause: error,
+  })
 }
 
 const getUndiciHeader = (
