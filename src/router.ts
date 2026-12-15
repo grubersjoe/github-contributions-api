@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/node'
 import { type Application, type Request, Router } from 'express'
-import rateLimit from 'express-rate-limit'
+import { rateLimit } from 'express-rate-limit'
 import stableStringify from 'json-stable-stringify'
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
